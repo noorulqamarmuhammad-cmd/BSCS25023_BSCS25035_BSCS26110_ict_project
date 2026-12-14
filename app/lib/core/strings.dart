@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Current app language. Changing it rebuilds the app (see app.dart).
+final ValueNotifier<Locale> appLocale = ValueNotifier(const Locale('en'));
+
+Future<void> loadSavedLocale() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final code = p.getString('lang');
+    if (code == 'ur' || code == 'en') appLocale.value = Locale(code!);
+  } catch (_) {}
+}
+
+Future<void> setLocale(String code) async {
+  appLocale.value = Locale(code);
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('lang', code);
+  } catch (_) {}
+}
+
+bool get isUrdu => appLocale.value.languageCode == 'ur';
+
+/// Translate a key. Falls back to English, then to the key itself.
+String tr(String key) => (isUrdu ? _ur[key] : null) ?? _en[key] ?? key;
+
+const _en = <String, String>{
+  'app_name': 'Linkora',
+  'tagline': 'Lost. Found. Reconnected.',
+  'home': 'Home', 'search': 'Search', 'report': 'Report', 'my_reports': 'My Reports', 'profile': 'Profile',
+  'i_lost': 'I LOST SOMETHING', 'i_found': 'I FOUND SOMETHING',
+  'search_hint': 'Search for an item…',
+  'recent_found': 'Recently found items',
+  'how_title': 'How it works',
+  'how_1': 'Report: tell us what was lost or found, where and when.',
+  'how_2': 'Match: Linkora compares reports and suggests possible matches.',
+  'how_3': 'Verify: the owner answers private questions, then you hand over safely.',
+  'sign_in': 'Sign in', 'sign_up': 'Create account', 'email': 'Email', 'password': 'Password (8+ characters)',
+  'full_name': 'Full name', 'phone': 'Mobile number (optional, e.g. 03001234567)', 'city': 'City', 'province': 'Province',
+  'logout': 'Log out', 'language': 'Language', 'notifications': 'Notifications',
+  'forgot_password': 'Forgot password?', 'reset_sent': 'If that email has an account, a reset link is on its way.',
+  'check_email': 'Account created. If email confirmation is on, please confirm your email, then sign in.',
+  'need_login': 'Please sign in to continue', 'login_to_continue': 'Sign in to report items, see matches and claim items.',
+  'submit': 'Submit', 'cancel': 'Cancel', 'save': 'Save', 'close': 'Close', 'ok': 'OK', 'retry': 'Retry',
+  'nothing_here': 'Nothing here yet.',
+  'item_name': 'Item name', 'category': 'Category', 'brand': 'Brand (optional)', 'colour': 'Colour (optional)',
+  'description': 'Description', 'distinguishing': 'Distinguishing marks (optional)',
+  'area': 'Area / landmark', 'date_time': 'Date and time', 'add_photo': 'Add photo', 'change_photo': 'Change photo',
+  'photo_note_docs': 'Photos are not allowed for identity documents, for privacy.',
+  'pick_location': 'Pick on map', 'use_my_location': 'Use my location', 'location_set': 'Location set',
+  'location_hint': 'Public listings only show an approximate area (about 1 km).',
+  'private_title': 'Private verification questions',
+  'private_help': 'Only you can see these answers. The real owner will be asked the same questions. Never ask for passwords, PINs or OTPs.',
+  'question': 'Question', 'answer': 'Answer', 'exact': 'Exact match', 'review': 'I will review',
+  'add_question': 'Add question',
+  'lost_title': 'I lost something', 'found_title': 'I found something',
+  'report_saved': 'Report saved', 'report_code': 'Your report ID',
+  'saved_body': 'Linkora is now checking for matches. You will be notified.',
+  'lost_tab': 'Lost', 'found_tab': 'Found', 'matches': 'Matches', 'claims': 'Claims',
+  'st_open': 'Open', 'st_matched': 'Matched', 'st_claimed': 'Claim approved', 'st_returned': 'Returned',
+  'st_closed': 'Closed', 'st_removed': 'Removed',
+  'match_strong': 'Strong match', 'match_possible': 'Possible match',
+  'verification_required': 'Verification required', 'returned': 'Successfully returned',
+  'claim_this': 'This is mine: verify', 'not_mine': 'Not a match', 'waiting_finder': 'Waiting for the finder to review',
+  'approve': 'Approve', 'reject': 'Reject', 'ask_more': 'Ask for more proof',
+  'get_code': 'Get my handover code', 'your_code': 'Your handover code',
+  'code_help': 'Show this code to the finder only when you meet in person. It works once and expires in 48 hours.',
+  'enter_code': 'Enter the owner\'s 6-digit code', 'confirm_code': 'Confirm code',
+  'confirm_received': 'I have received my item', 'returned_msg': 'Item returned. Thank you!',
+  'safety_title': 'Stay safe',
+  'safety_1': 'Meet in a busy public place, ideally a police facilitation centre or an institution.',
+  'safety_2': 'Never pay or demand money for returning an item.',
+  'safety_3': 'Never share passwords, banking PINs or OTPs.',
+  'safety_4': 'If an item looks suspicious or dangerous, do not carry it. Call the police.',
+  'claim_title': 'Verify ownership', 'claim_note': 'Extra proof (required for phones, jewellery, watches and electronics)',
+  'claim_note_hint': 'Serial number, receipt, original box, an old photo of you with the item…',
+  'send_claim': 'Send claim', 'claim_sent': 'Claim sent to the finder for review.',
+  'claim_rejected': 'Some answers did not match.', 'claim_flagged': 'Too many wrong attempts. This claim is under review.',
+  'attempts_left': 'Attempts left',
+  'no_questions': 'The finder has not set private questions. You can still send a claim with extra proof.',
+  'risk': 'Needs care', 'claimant': 'Claimant', 'their_answer': 'Their answer', 'your_answer': 'Your answer',
+  'auto_correct': 'Matched', 'auto_incorrect': 'Did not match',
+  'report_abuse': 'Report a problem', 'abuse_sent': 'Thanks, our team will review this.',
+  'admin_panel': 'Admin panel', 'stats': 'Statistics', 'users': 'Users', 'reports_tab': 'Reports',
+  'disputes': 'Disputes', 'abuse': 'Abuse reports',
+  'suspend': 'Suspend', 'activate': 'Activate', 'remove': 'Remove', 'dismiss': 'Dismiss',
+  'mark_reviewed': 'Mark reviewed',
+  'near_me': 'Near me (10 km)', 'all_categories': 'All categories', 'any_city': 'All cities',
+  'found_items': 'Found items', 'lost_items': 'Lost items', 'from_date': 'From date',
+  'edit_profile': 'Edit profile', 'close_report': 'Close report', 'rematch': 'Look for matches again',
+  'mark_read': 'Mark all as read', 'why_match': 'Why this match',
+  'approx_location': 'Approximate location', 'found_on': 'Date', 'reported_by_you': 'Reported by you',
+  'owner_role': 'You lost this', 'finder_role': 'You found this',
+  'type_code': 'Code', 'add_info': 'Add more proof', 'send': 'Send',
+  'chat': 'Chat', 'chat_finder': 'Chat with finder', 'chat_owner': 'Chat with owner',
+  'type_message': 'Type a message…', 'share_phone': 'Share my phone number',
+  'share_phone_confirm': 'Send your number to the other person in this chat?',
+  'add_phone_first': 'Add your phone number in Profile first.', 'my_phone': 'My phone number',
+  'chat_closed': 'This chat is closed because the item has been handed over.',
+  'chat_empty': 'No messages yet. Say hello and agree on a safe public place to meet.',
+  'chat_safety': 'Meet only in a busy public place. Never pay money or share passwords, PINs or OTPs.',
+  'phone_alerts': 'Phone alerts',
+  'alerts_hint': 'Get a phone notification for matches, claims and messages.',
+  'alerts_blocked': 'Alerts are blocked. Open phone Settings > Apps > Linkora > Notifications and allow them.',
+  'alerts_web': 'Phone alerts work in the Android app. In the browser you see alerts inside the app.',
+  'matches_found': 'Possible matches found', 'see_matches': 'Open My Reports > Matches to continue.',
+  'no_match_yet': 'No match yet. We will notify you when someone else reports a matching item. Note: Linkora never matches your own reports, so test with a second account.',
+};
+
+const _ur = <String, String>{
+  'app_name': 'لنکورا',
+  'tagline': 'کھویا۔ ملا۔ دوبارہ ملاپ۔',
+  'home': 'ہوم', 'search': 'تلاش', 'report': 'رپورٹ', 'my_reports': 'میری رپورٹس', 'profile': 'پروفائل',
+  'i_lost': 'میں نے کچھ کھو دیا', 'i_found': 'مجھے کچھ ملا',
+  'search_hint': 'چیز تلاش کریں…',
+  'recent_found': 'حال ہی میں ملنے والی اشیاء',
+  'how_title': 'یہ کیسے کام کرتا ہے',
+  'how_1': 'رپورٹ: بتائیں کیا کھویا یا ملا، کہاں اور کب۔',
+  'how_2': 'میچ: لنکورا رپورٹس کا موازنہ کر کے ممکنہ مماثلت دکھاتا ہے۔',
+  'how_3': 'تصدیق: مالک نجی سوالوں کے جواب دیتا ہے، پھر محفوظ طریقے سے چیز حوالے کی جاتی ہے۔',
+  'sign_in': 'لاگ اِن', 'sign_up': 'اکاؤنٹ بنائیں', 'email': 'ای میل', 'password': 'پاس ورڈ (کم از کم 8 حروف)',
+  'full_name': 'پورا نام', 'phone': 'موبائل نمبر (اختیاری)', 'city': 'شہر', 'province': 'صوبہ',
+  'logout': 'لاگ آؤٹ', 'language': 'زبان', 'notifications': 'اطلاعات',
+  'forgot_password': 'پاس ورڈ بھول گئے؟',
+  'need_login': 'جاری رکھنے کے لیے لاگ اِن کریں',
+  'login_to_continue': 'رپورٹ درج کرنے، میچ دیکھنے اور دعویٰ کرنے کے لیے لاگ اِن کریں۔',
+  'submit': 'جمع کرائیں', 'cancel': 'منسوخ کریں', 'save': 'محفوظ کریں', 'close': 'بند کریں', 'ok': 'ٹھیک ہے',
+  'retry': 'دوبارہ کوشش کریں', 'nothing_here': 'ابھی کچھ نہیں ہے۔',
+  'item_name': 'چیز کا نام', 'category': 'زمرہ', 'brand': 'برانڈ (اختیاری)', 'colour': 'رنگ (اختیاری)',
+  'description': 'تفصیل', 'distinguishing': 'امتیازی نشانات (اختیاری)',
+  'area': 'علاقہ / مشہور جگہ', 'date_time': 'تاریخ اور وقت', 'add_photo': 'تصویر شامل کریں',
+  'change_photo': 'تصویر بدلیں',
+  'photo_note_docs': 'پرائیویسی کی وجہ سے شناختی دستاویزات کی تصویر کی اجازت نہیں۔',
+  'pick_location': 'نقشے پر منتخب کریں', 'use_my_location': 'میرا موجودہ مقام', 'location_set': 'مقام منتخب ہو گیا',
+  'location_hint': 'عوامی فہرست میں صرف تقریباً 1 کلومیٹر کا علاقہ دکھایا جاتا ہے۔',
+  'private_title': 'نجی تصدیقی سوالات',
+  'private_help': 'یہ جوابات صرف آپ دیکھ سکتے ہیں۔ اصل مالک سے یہی سوال پوچھے جائیں گے۔ پاس ورڈ، پن یا او ٹی پی ہرگز نہ پوچھیں۔',
+  'question': 'سوال', 'answer': 'جواب', 'exact': 'ہو بہو مماثلت', 'review': 'میں خود جانچوں گا',
+  'add_question': 'سوال شامل کریں',
+  'lost_title': 'میں نے کچھ کھو دیا', 'found_title': 'مجھے کچھ ملا',
+  'report_saved': 'رپورٹ محفوظ ہو گئی', 'report_code': 'آپ کی رپورٹ آئی ڈی',
+  'saved_body': 'لنکورا اب مماثلت تلاش کر رہا ہے۔ آپ کو اطلاع مل جائے گی۔',
+  'lost_tab': 'کھوئی ہوئی', 'found_tab': 'ملی ہوئی', 'matches': 'مماثلتیں', 'claims': 'دعوے',
+  'st_open': 'کھلی', 'st_matched': 'میچ ملا', 'st_claimed': 'دعویٰ منظور', 'st_returned': 'واپس ہو گئی',
+  'st_closed': 'بند', 'st_removed': 'ہٹا دی گئی',
+  'match_strong': 'مضبوط مماثلت', 'match_possible': 'ممکنہ مماثلت',
+  'verification_required': 'تصدیق درکار ہے', 'returned': 'کامیابی سے واپس',
+  'claim_this': 'یہ میری ہے: تصدیق کریں', 'not_mine': 'یہ میچ نہیں',
+  'waiting_finder': 'پانے والے کے جائزے کا انتظار ہے',
+  'approve': 'منظور کریں', 'reject': 'مسترد کریں', 'ask_more': 'مزید ثبوت مانگیں',
+  'get_code': 'میرا حوالگی کوڈ حاصل کریں', 'your_code': 'آپ کا حوالگی کوڈ',
+  'code_help': 'یہ کوڈ صرف ملاقات کے وقت پانے والے کو دکھائیں۔ یہ ایک بار چلتا ہے اور 48 گھنٹے میں ختم ہو جاتا ہے۔',
+  'enter_code': 'مالک کا 6 ہندسوں کا کوڈ درج کریں', 'confirm_code': 'کوڈ کی تصدیق',
+  'confirm_received': 'مجھے میری چیز مل گئی', 'returned_msg': 'چیز واپس ہو گئی۔ شکریہ!',
+  'safety_title': 'محفوظ رہیں',
+  'safety_1': 'ہمیشہ کسی مصروف عوامی جگہ پر ملیں، بہتر ہے پولیس سہولت مرکز یا کسی ادارے میں۔',
+  'safety_2': 'چیز واپس کرنے کے بدلے رقم نہ مانگیں اور نہ ادا کریں۔',
+  'safety_3': 'کسی کو پاس ورڈ، بینک پن یا او ٹی پی ہرگز نہ بتائیں۔',
+  'safety_4': 'مشکوک یا خطرناک چیز ہو تو خود نہ اٹھائیں، پولیس کو بلائیں۔',
+  'claim_title': 'ملکیت کی تصدیق', 'send_claim': 'دعویٰ بھیجیں', 'claim_sent': 'دعویٰ جائزے کے لیے بھیج دیا گیا۔',
+  'claim_rejected': 'کچھ جوابات میل نہیں کھائے۔', 'attempts_left': 'باقی کوششیں',
+  'claimant': 'دعویدار', 'their_answer': 'ان کا جواب', 'your_answer': 'آپ کا جواب',
+  'report_abuse': 'مسئلے کی اطلاع دیں', 'abuse_sent': 'شکریہ، ہماری ٹیم جائزہ لے گی۔',
+  'admin_panel': 'ایڈمن پینل',
+  'near_me': 'میرے قریب (10 کلومیٹر)', 'all_categories': 'تمام زمرے', 'any_city': 'تمام شہر',
+  'found_items': 'ملی ہوئی اشیاء', 'lost_items': 'کھوئی ہوئی اشیاء',
+  'edit_profile': 'پروفائل میں ترمیم', 'close_report': 'رپورٹ بند کریں', 'mark_read': 'سب پڑھا ہوا کریں',
+  'owner_role': 'آپ نے یہ کھویا', 'finder_role': 'آپ کو یہ ملا',
+  'chat': 'چیٹ', 'chat_finder': 'پانے والے سے چیٹ', 'chat_owner': 'مالک سے چیٹ',
+  'type_message': 'پیغام لکھیں…', 'share_phone': 'میرا فون نمبر بھیجیں',
+  'share_phone_confirm': 'کیا آپ اپنا نمبر اس چیٹ میں دوسرے شخص کو بھیجنا چاہتے ہیں؟',
+  'add_phone_first': 'پہلے پروفائل میں اپنا فون نمبر شامل کریں۔', 'my_phone': 'میرا فون نمبر',
+  'chat_closed': 'چیز حوالے ہو چکی ہے، اس لیے یہ چیٹ بند ہے۔',
+  'chat_empty': 'ابھی کوئی پیغام نہیں۔ سلام کریں اور ملنے کے لیے کوئی محفوظ عوامی جگہ طے کریں۔',
+  'chat_safety': 'صرف مصروف عوامی جگہ پر ملیں۔ رقم ادا نہ کریں اور پاس ورڈ، پن یا او ٹی پی ہرگز نہ بتائیں۔',
+  'phone_alerts': 'فون الرٹس',
+  'alerts_hint': 'میچ، دعوے اور پیغامات پر فون نوٹیفکیشن حاصل کریں۔',
+  'alerts_blocked': 'الرٹس بند ہیں۔ فون کی سیٹنگز > ایپس > لنکورا > نوٹیفکیشنز میں جا کر اجازت دیں۔',
+  'alerts_web': 'فون الرٹس اینڈرائیڈ ایپ میں کام کرتے ہیں۔ براؤزر میں الرٹس ایپ کے اندر نظر آتے ہیں۔',
+  'matches_found': 'ممکنہ مماثلتیں ملیں', 'see_matches': 'آگے بڑھنے کے لیے میری رپورٹس > مماثلتیں کھولیں۔',
+  'no_match_yet': 'ابھی کوئی مماثلت نہیں۔ جب کوئی اور ملتی جلتی چیز رپورٹ کرے گا تو آپ کو اطلاع مل جائے گی۔ نوٹ: لنکورا آپ کی اپنی رپورٹس کو آپس میں نہیں ملاتا، اس لیے ٹیسٹ کے لیے دوسرا اکاؤنٹ استعمال کریں۔',
+  'cat_mobile_phones': 'موبائل فون', 'cat_wallets': 'بٹوے', 'cat_bags': 'بیگ', 'cat_keys': 'چابیاں',
+  'cat_jewellery': 'زیورات', 'cat_watches': 'گھڑیاں', 'cat_books': 'کتابیں',
+  'cat_university_cards': 'یونیورسٹی کارڈ', 'cat_identity_documents': 'شناختی دستاویزات',
+  'cat_electronic_devices': 'الیکٹرانک آلات', 'cat_clothing': 'کپڑے', 'cat_other': 'دیگر اشیاء',
+};
+
+const _catEn = <String, String>{
+  'mobile_phones': 'Mobile phones', 'wallets': 'Wallets', 'bags': 'Bags', 'keys': 'Keys',
+  'jewellery': 'Jewellery', 'watches': 'Watches', 'books': 'Books', 'university_cards': 'University cards',
+  'identity_documents': 'Identity documents', 'electronic_devices': 'Electronic devices',
+  'clothing': 'Clothing', 'other': 'Other belongings',
+};
+
+String catLabel(String key) => (isUrdu ? _ur['cat_$key'] : null) ?? _catEn[key] ?? key;
+String statusLabel(String s) => tr('st_$s');
